@@ -13,95 +13,149 @@ enum UserRole {
   ADMIN
 }
 
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
 model User {
-  id          String   @id @default(cuid())
-  name        String
-  email       String   @unique
-  password    String
-  bio         String?
-  avatar      String?
-  role        UserRole @default(MEMBER)
 
-  blogs       Blog[]
-  comments    Comment[]
-  likes       Like[]
-  bookmarks   Bookmark[]
+  id                String   @id @default(cuid())
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  name              String
+
+  username          String   @unique
+
+  email             String   @unique
+
+  password          String
+
+  bio               String?  @db.Text
+
+  avatar            String?
+
+  website           String?
+
+  role              UserRole @default(MEMBER)
+
+  status            AccountStatus @default(ACTIVE)
+
+  isVerified        Boolean @default(false)
+
+  lastLogin         DateTime?
+
+  blogs             Blog[]
+
+  comments          Comment[]
+
+  likes             Like[]
+
+  bookmarks         Bookmark[]
+
+  createdAt         DateTime @default(now())
+
+  updatedAt         DateTime @updatedAt
 }
 
 model Category {
-  id          String   @id @default(cuid())
-  name        String   @unique
 
-  blogs       Blog[]
+  id              String @id @default(cuid())
+
+  name            String @unique
+
+  slug            String @unique
+
+  blogs           Blog[]
+
 }
 
 model Tag {
-  id          String   @id @default(cuid())
-  name        String   @unique
 
-  blogs       Blog[]
+  id              String @id @default(cuid())
+
+  name            String @unique
+
+  slug            String @unique
+
+  blogs           Blog[]
+
 }
 
 model Blog {
-  id          String   @id @default(cuid())
 
-  title       String
-  slug        String   @unique
-  content     String   @db.Text
-  excerpt     String?
-  coverImage  String?
+  id              String @id @default(cuid())
 
-  published   Boolean  @default(false)
+  title           String
 
-  views        Int      @default(0)
+  slug            String @unique
 
-  authorId     String
-  categoryId   String
+  excerpt         String? @db.Text
 
-  author       User      @relation(fields: [authorId], references: [id])
-  category     Category  @relation(fields: [categoryId], references: [id])
+  content         String @db.Text
 
-  tags         Tag[]
+  coverImage      String?
 
-  comments     Comment[]
-  likes        Like[]
-  bookmarks    Bookmark[]
+  published       Boolean @default(false)
 
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  featured        Boolean @default(false)
+
+  views           Int @default(0)
+
+  authorId        String
+
+  categoryId      String
+
+  author          User @relation(fields: [authorId], references: [id])
+
+  category        Category @relation(fields: [categoryId], references: [id])
+
+  tags            Tag[]
+
+  comments        Comment[]
+
+  likes           Like[]
+
+  bookmarks       Bookmark[]
+
+  publishedAt     DateTime?
+
+  createdAt       DateTime @default(now())
+
+  updatedAt       DateTime @updatedAt
+
+  @@index([slug])
+
 }
 
 model Comment {
 
-  id          String @id @default(cuid())
+  id            String @id @default(cuid())
 
-  content     String @db.Text
+  content       String @db.Text
 
-  userId      String
-  blogId      String
+  userId        String
 
-  user         User @relation(fields: [userId], references: [id])
+  blogId        String
 
-  blog         Blog @relation(fields: [blogId], references: [id])
+  user          User @relation(fields: [userId], references: [id])
 
-  createdAt    DateTime @default(now())
+  blog          Blog @relation(fields: [blogId], references: [id])
+
+  createdAt     DateTime @default(now())
 
 }
 
 model Like {
 
-  id          String @id @default(cuid())
+  id            String @id @default(cuid())
 
-  userId      String
+  userId        String
 
-  blogId      String
+  blogId        String
 
-  user        User @relation(fields: [userId], references: [id])
+  user          User @relation(fields: [userId], references: [id])
 
-  blog        Blog @relation(fields: [blogId], references: [id])
+  blog          Blog @relation(fields: [blogId], references: [id])
 
   @@unique([userId, blogId])
 
@@ -109,15 +163,15 @@ model Like {
 
 model Bookmark {
 
-  id          String @id @default(cuid())
+  id            String @id @default(cuid())
 
-  userId      String
+  userId        String
 
-  blogId      String
+  blogId        String
 
-  user        User @relation(fields: [userId], references: [id])
+  user          User @relation(fields: [userId], references: [id])
 
-  blog        Blog @relation(fields: [blogId], references: [id])
+  blog          Blog @relation(fields: [blogId], references: [id])
 
   @@unique([userId, blogId])
 

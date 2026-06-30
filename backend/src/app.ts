@@ -4,7 +4,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
-
+import errorHandler from "./middlewares/error.middleware";
 import healthRoutes from "./routes/health.routes";
 
 dotenv.config();
@@ -24,5 +24,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/health", healthRoutes);
+
+app.use(errorHandler);
 
 export default app;
